@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="canonical" href="https://sirtechrepair.github.io/velitas/">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -91,8 +91,18 @@
           </div>
         </div>
 
-        <div class="candles-wrap">
+        <div class="table-stage" id="tableStage" role="group" aria-label="Mesa de velitas">
+          <div class="table" aria-hidden="true">
+            <div class="table-glow"></div>
+            <div class="table-side"></div>
+            <div class="table-top">
+              <div class="table-grain" id="tableGrain"></div>
+              <div class="table-sheen"></div>
+            </div>
+          </div>
+
           <div class="candles" id="candles"></div>
+
           <div class="empty-state" id="emptyState">
             <div class="ghost-candle" aria-hidden="true">
               <span class="ghost-wick"></span>
@@ -100,12 +110,20 @@
             </div>
             <p>La primera velita puede ser la tuya.</p>
           </div>
-        </div>
 
-        <div class="table" aria-hidden="true">
-          <div class="table-glow"></div>
-          <div class="table-surface"></div>
-          <div class="table-edge"></div>
+          <div class="table-tools" id="tableTools" role="group" aria-label="Girar la mesa">
+            <button class="table-turn" id="turnLeft" type="button" aria-label="Girar la mesa a la izquierda">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 6 8.5 12l6 6"/>
+              </svg>
+            </button>
+            <span class="table-hint" id="tableHint">Arrastra para girar</span>
+            <button class="table-turn" id="turnRight" type="button" aria-label="Girar la mesa a la derecha">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9.5 6 6 6-6 6"/>
+              </svg>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -223,6 +241,6 @@
   <script src="vendor/mqtt.min.js"></script>
   <script src="config.js"></script>
   <script src="mqtt.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

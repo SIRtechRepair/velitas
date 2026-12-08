@@ -11,8 +11,9 @@ Hecha con cariño: **Desarrollado por Sneider Rojas · 2026**.
 1. Abre el enlace de la página: entras directamente a la mesa común, donde están todas las velitas.
 2. Pulsa **“Encender una velita”**, escribe tu nombre y, si quieres, una intención.
 3. Pulsa **“Invitar”** y comparte el enlace con las personas que quieras. Todas comparten la misma mesa.
-4. Cada persona ve las velitas de las demás en tiempo real. Toca una velita para leer su mensaje.
-5. Puedes soplar tu propia velita desde su detalle y volver a encenderla después.
+4. Cada persona ve las velitas de las demás en tiempo real. La mesa se puede **girar**: arrástrala con el mouse o el dedo, o usa las flechas junto a la mesa. Así puedes ver y alcanzar las velitas de todos los lados.
+5. Toca una velita para leer su mensaje.
+6. Puedes soplar tu propia velita desde su detalle y volver a encenderla después.
 
 Cada navegador puede tener una velita encendida a la vez. Si recargas la página, tu velita sigue ahí.
 
@@ -26,6 +27,7 @@ Los enlaces antiguos con `?sala=…` siguen funcionando: el parámetro se ignora
   - Alternativos: `wss://test.mosquitto.org:8081/mqtt` y `wss://broker.emqx.io:8084/mqtt`
 - Todas las velas viven en la misma sala (`mesa-comun`). Cada una se guarda como un **mensaje retenido** en un topic. Así, quien llega después ve las velas que ya están encendidas.
 - La presencia (“3 personas aquí”) se mantiene con un latido cada 25 segundos.
+- La mesa se dibuja en perspectiva y las velitas se reparten por toda su superficie. Al girarla, las que quedan al frente se ven más grandes y las del fondo más pequeñas, así caben muchas velitas sin que la página crezca.
 - Las velas de más de 48 horas se ocultan y se limpian al entrar.
 
 ## Privacidad

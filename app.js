@@ -21,6 +21,12 @@
     presence: document.getElementById("presence"),
     presenceText: document.getElementById("presenceText"),
     presenceAvatars: document.getElementById("presenceAvatars"),
+    tableStage: document.getElementById("tableStage"),
+    tableTop: document.querySelector(".table-top"),
+    tableGrain: document.getElementById("tableGrain"),
+    tableHint: document.getElementById("tableHint"),
+    turnLeft: document.getElementById("turnLeft"),
+    turnRight: document.getElementById("turnRight"),
     candles: document.getElementById("candles"),
     emptyState: document.getElementById("emptyState"),
     lightBtn: document.getElementById("lightBtn"),
@@ -56,10 +62,22 @@
     initialLoadDone: false,
     initialTimer: 0,
     toastTimer: 0,
+    rotation: 0,
+    rotationTarget: 0,
+    rotationFrame: 0,
+    inertiaFrame: 0,
+    layoutFrame: 0,
+    metrics: null,
+    drag: null,
+    suppressClickUntil: 0,
+    mineCentered: false,
   };
 
+  const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+  const TAU = Math.PI * 2;
+  const ROTATE_SENSITIVITY = 0.009;
+
   let spawnSparks = function () {};
-  let scaleFrame = 0;
 
   /* ---------- Almacenamiento seguro ---------- */
 
@@ -220,37 +238,243 @@
     updateEmptyState();
     refreshMine();
     updateLightButton();
-    scheduleCandleScale();
+    scheduleCandleLayout();
   }
 
-  function scheduleCandleScale() {
-    if (scaleFrame) return;
-    scaleFrame = window.requestAnimationFrame(() => {
-      scaleFrame = 0;
-      fitCandles();
+  function scheduleCandleLayout() {
+    if (state.layoutFrame) return;
+    state.layoutFrame = window.requestAnimationFrame(() => {
+      state.layoutFrame = 0;
+      measureTable();
+      positionCandles();
     });
   }
 
-  // Mantiene todas las velas en una sola fila: si no caben,
-  // se reduce la escala del conjunto manteniendo la base sobre la mesa.
-  function fitCandles() {
-    const nodes = Array.from(el.candles.children).filter(
-      (node) => node.classList.contains("candle") && !node.classList.contains("is-blown")
-    );
-    if (nodes.length === 0) {
-      el.candles.style.setProperty("--fit-scale", "1");
+  function measureTable() {
+    if (!el.tableStage || !el.tableTop) return;
+    const stageRect = el.tableStage.getBoundingClientRect();
+    const topRect = el.tableTop.getBoundingClientRect();
+    if (!topRect.width || !topRect.height) return;
+    state.metrics = {
+      cx: topRect.left - stageRect.left + topRect.width / 2,
+      cy: topRect.top - stageRect.top + topRect.height / 2,
+      rx: (topRect.width / 2) * 0.9,
+      ry: (topRect.height / 2) * 0.9,
+    };
+  }
+
+  function sortedCandles() {
+    return Array.from(state.candles.values()).sort((a, b) => a.ts - b.ts);
+  }
+
+  // Reparte las velitas por toda la superficie en espiral. Al girar,
+  // cada una cambia de profundidad: las del frente se ven más grandes.
+  function positionCandles() {
+    if (!state.metrics) measureTable();
+    const metrics = state.metrics;
+    if (!metrics) return;
+
+    const nodes = [];
+    for (const candle of sortedCandles()) {
+      const node = state.nodes.get(candle.id);
+      if (node && !node.classList.contains("is-blown")) nodes.push(node);
+    }
+
+    const count = nodes.length;
+    if (count === 0) {
+      if (el.tableGrain) el.tableGrain.style.transform = `rotate(${state.rotation}rad)`;
       return;
     }
 
-    const gap = parseFloat(window.getComputedStyle(el.candles).columnGap) || 0;
-    const naturalWidth = nodes.reduce((total, node) => total + node.offsetWidth, 0)
-      + gap * (nodes.length - 1);
-    const available = el.candles.clientWidth;
-    const scale = naturalWidth > available
-      ? Math.min(1, Math.max(0.3, (available - 6) / naturalWidth))
-      : 1;
+    const area = Math.PI * metrics.rx * metrics.ry;
+    const fit = Math.min(1, Math.max(0.38, Math.sqrt(area / count / 3000)));
+    const spread = 0.92;
 
-    el.candles.style.setProperty("--fit-scale", scale.toFixed(3));
+    nodes.forEach((node, index) => {
+      const fraction = Math.sqrt((index + 0.4) / count) * spread;
+      const angle = index * GOLDEN_ANGLE + state.rotation;
+      const depth = Math.cos(angle);
+      const x = metrics.cx + Math.sin(angle) * metrics.rx * fraction;
+      const y = metrics.cy + depth * metrics.ry * fraction;
+      const scale = (0.6 + 0.4 * ((depth + 1) / 2)) * fit;
+
+      node.style.setProperty("--candle-x", `${x.toFixed(1)}px`);
+      node.style.setProperty("--candle-y", `${y.toFixed(1)}px`);
+      node.style.setProperty("--candle-scale", scale.toFixed(3));
+      node.style.zIndex = String(200 + Math.round(depth * 100));
+      node.classList.add("is-placed");
+    });
+
+    if (el.tableGrain) el.tableGrain.style.transform = `rotate(${state.rotation}rad)`;
+  }
+
+  function cancelRotationMovement() {
+    if (state.rotationFrame) {
+      window.cancelAnimationFrame(state.rotationFrame);
+      state.rotationFrame = 0;
+    }
+    if (state.inertiaFrame) {
+      window.cancelAnimationFrame(state.inertiaFrame);
+      state.inertiaFrame = 0;
+    }
+  }
+
+  function startRotationTween() {
+    cancelRotationMovement();
+    if (prefersReduced) {
+      state.rotation = state.rotationTarget;
+      positionCandles();
+      return;
+    }
+
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const diff = state.rotationTarget - state.rotation;
+
+      if (Math.abs(diff) < 0.0008) {
+        state.rotation = state.rotationTarget;
+        positionCandles();
+        state.rotationFrame = 0;
+        return;
+      }
+
+      state.rotation += diff * (1 - Math.exp(-dt / 180));
+      positionCandles();
+      state.rotationFrame = window.requestAnimationFrame(step);
+    };
+
+    state.rotationFrame = window.requestAnimationFrame(step);
+  }
+
+  function startInertia(velocity) {
+    if (prefersReduced || Math.abs(velocity) < 0.00004) return;
+    cancelRotationMovement();
+    let speed = Math.max(-0.0075, Math.min(0.0075, velocity));
+    let last = performance.now();
+
+    const step = (now) => {
+      const dt = Math.min(48, now - last);
+      last = now;
+      state.rotation += speed * dt;
+      state.rotationTarget = state.rotation;
+      speed *= Math.pow(0.93, dt / 16.7);
+      positionCandles();
+
+      if (Math.abs(speed) > 0.00002) {
+        state.inertiaFrame = window.requestAnimationFrame(step);
+      } else {
+        state.inertiaFrame = 0;
+      }
+    };
+
+    state.inertiaFrame = window.requestAnimationFrame(step);
+  }
+
+  function rotateBy(delta) {
+    const base = state.rotationTarget;
+    cancelRotationMovement();
+    state.rotationTarget = base + delta;
+    startRotationTween();
+  }
+
+  // Deja la velita propia al frente de la mesa.
+  function centerMine(id, animate) {
+    const items = sortedCandles();
+    let index = -1;
+
+    if (id) {
+      index = items.findIndex((candle) => candle.id === id);
+    } else {
+      const mine = getActiveMine();
+      if (mine) index = items.findIndex((candle) => candle.id === mine.id);
+    }
+
+    if (index < 0) return false;
+
+    const targetBase = -(index * GOLDEN_ANGLE);
+    const target = targetBase + Math.round((state.rotation - targetBase) / TAU) * TAU;
+
+    if (animate && !prefersReduced) {
+      state.rotationTarget = target;
+      startRotationTween();
+    } else {
+      state.rotation = target;
+      state.rotationTarget = target;
+      positionCandles();
+    }
+    return true;
+  }
+
+  /* ---------- Girar la mesa ---------- */
+
+  function onTablePointerDown(event) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest(".table-tools")) return;
+    cancelRotationMovement();
+    state.drag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      velocity: 0,
+      active: false,
+    };
+  }
+
+  function onTablePointerMove(event) {
+    const drag = state.drag;
+    if (!drag || event.pointerId !== drag.id) return;
+
+    const totalX = event.clientX - drag.startX;
+    const totalY = event.clientY - drag.startY;
+
+    if (!drag.active) {
+      if (Math.abs(totalX) < 6) return;
+      if (Math.abs(totalX) <= Math.abs(totalY)) return;
+      drag.active = true;
+      drag.lastX = event.clientX;
+      drag.lastTime = performance.now();
+      el.tableStage.classList.add("is-dragging");
+      try {
+        el.tableStage.setPointerCapture(event.pointerId);
+      } catch (error) {
+        /* sin captura */
+      }
+    }
+
+    const now = performance.now();
+    const dx = event.clientX - drag.lastX;
+    const dt = Math.max(8, now - drag.lastTime);
+    const delta = dx * ROTATE_SENSITIVITY;
+
+    state.rotation += delta;
+    state.rotationTarget = state.rotation;
+    drag.velocity = delta / dt;
+    drag.lastX = event.clientX;
+    drag.lastTime = now;
+    event.preventDefault();
+    positionCandles();
+  }
+
+  function onTablePointerUp(event) {
+    const drag = state.drag;
+    if (!drag || event.pointerId !== drag.id) return;
+    state.drag = null;
+    el.tableStage.classList.remove("is-dragging");
+
+    if (drag.active) {
+      state.suppressClickUntil = performance.now() + 450;
+      startInertia(drag.velocity);
+    }
+  }
+
+  function onTablePointerCancel(event) {
+    if (!state.drag || event.pointerId !== state.drag.id) return;
+    state.drag = null;
+    el.tableStage.classList.remove("is-dragging");
   }
 
   function renderPresence() {
@@ -301,7 +525,6 @@
     node.style.setProperty("--drip-h2", `${5 + (hash % 10)}px`);
     node.style.setProperty("--flame-dur", `${(2.7 + (hash % 60) / 30).toFixed(2)}s`);
     node.style.setProperty("--flame-delay", `${-((hash % 100) / 25).toFixed(2)}s`);
-    node.style.order = String(Math.floor(Math.min(candle.ts, Date.now()) / 1000));
 
     const button = node.querySelector(".candle-btn");
     button.addEventListener("click", () => openDetail(candle.id));
@@ -349,7 +572,7 @@
       window.setTimeout(() => {
         node.remove();
         state.nodes.delete(id);
-        scheduleCandleScale();
+        scheduleCandleLayout();
       }, 1050);
     } else if (node) {
       node.remove();
@@ -391,6 +614,11 @@
       Sound.arrive();
       spawnSparksFor(id, 20);
     }
+
+    if (isMine && state.initialLoadDone && !state.mineCentered) {
+      state.mineCentered = true;
+      centerMine(candle.id, true);
+    }
   }
 
   function spawnSparksFor(id, count) {
@@ -423,6 +651,9 @@
         if (state.initialTimer) return;
         state.initialTimer = window.setTimeout(() => {
           state.initialLoadDone = true;
+          if (!state.mineCentered && centerMine(null, false)) {
+            state.mineCentered = true;
+          }
         }, 1600);
       },
     });
@@ -510,6 +741,8 @@
 
     applyCandle(candle);
     if (el.lightDialog.open) el.lightDialog.close();
+    state.mineCentered = true;
+    centerMine(candle.id, true);
 
     window.setTimeout(() => {
       spawnSparksFor(candle.id, 34);
@@ -1002,6 +1235,26 @@
         if (!inside) dialog.close();
       });
     });
+
+    el.tableStage.addEventListener("pointerdown", onTablePointerDown);
+    window.addEventListener("pointermove", onTablePointerMove, { passive: false });
+    window.addEventListener("pointerup", onTablePointerUp);
+    window.addEventListener("pointercancel", onTablePointerCancel);
+
+    // Si el gesto fue un arrastre, no debe abrir el detalle de una velita.
+    el.tableStage.addEventListener(
+      "click",
+      (event) => {
+        if (performance.now() < state.suppressClickUntil) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      true
+    );
+
+    el.turnLeft.addEventListener("click", () => rotateBy(-Math.PI / 4));
+    el.turnRight.addEventListener("click", () => rotateBy(Math.PI / 4));
   }
 
   /* ---------- Inicio ---------- */
@@ -1024,6 +1277,9 @@
     }
 
     el.inviteBtn.setAttribute("aria-label", "Compartir la mesa");
+    if (el.tableHint) {
+      el.tableHint.textContent = isTouch ? "Desliza para girar" : "Arrastra para girar";
+    }
     renderPresence();
     updateUI();
     updateMessageCount();
@@ -1033,7 +1289,10 @@
     bindEvents();
     connect();
 
-    window.addEventListener("resize", scheduleCandleScale);
+    window.addEventListener("resize", scheduleCandleLayout);
+    if (window.ResizeObserver) {
+      new ResizeObserver(scheduleCandleLayout).observe(el.tableStage);
+    }
 
     if (!prefersReduced) {
       window.setInterval(() => {
