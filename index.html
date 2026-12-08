@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <meta name="description" content="Enciende una velita a distancia y comparte un momento de luz con las personas que quieres.">
+  <title>Velitas a distancia</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23070b14'/%3E%3Cpath d='M32 9c7.5 9.5 12 14.5 12 21a12 12 0 0 1-24 0c0-6.5 4.5-11.5 12-21z' fill='%23ffbd73'/%3E%3Cpath d='M32 22c3.2 4.1 5 6.4 5 9.2a5 5 0 0 1-10 0c0-2.8 1.8-5.1 5-9.2z' fill='%23fff1c9'/%3E%3Crect x='25' y='38' width='14' height='18' rx='3' fill='%23f2e2c4'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <meta property="og:title" content="Velitas a distancia">
+  <meta property="og:description" content="Enciende una luz por un deseo, un recuerdo o por alguien que está lejos.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sirtechrepair.github.io/velitas/">
+  <meta property="og:image" content="https://sirtechrepair.github.io/velitas/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cinco velitas encendidas sobre una mesa de madera bajo un cielo estrellado">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="canonical" href="https://sirtechrepair.github.io/velitas/">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="sparks" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Velitas a distancia, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3c4.3 5.6 7 8.6 7 12.4a7 7 0 0 1-14 0C9 11.6 11.7 8.6 16 3Z" fill="currentColor"/>
+            <path d="M16 12.5c1.8 2.3 2.8 3.6 2.8 5.1a2.8 2.8 0 0 1-5.6 0c0-1.5 1-2.8 2.8-5.1Z" fill="#1a1108" opacity=".55"/>
+          </svg>
+        </span>
+        <span class="brand-name">velitas</span>
+      </a>
+
+      <div class="room-tools">
+        <button class="room-chip" id="roomBtn" type="button" title="Copiar el enlace de esta sala">
+          <span class="room-dot" aria-hidden="true"></span>
+          <span class="room-code" id="roomCode">sala</span>
+          <svg class="icon icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </button>
+
+        <button class="btn ghost btn-small" id="inviteBtn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>
+          </svg>
+          <span>Invitar</span>
+        </button>
+
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Activar sonido ambiente" title="Sonido ambiente">
+          <svg class="icon icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m16 9 5 6M21 9l-5 6"/>
+          </svg>
+          <svg class="icon icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M18.36 5.64a9 9 0 0 1 0 12.72"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="hero">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Un espacio para estar cerca<span class="eyebrow-line" aria-hidden="true"></span></p>
+        <h1 class="title">Velitas <span class="title-accent">a distancia</span></h1>
+        <p class="subtitle">Enciende una luz por un deseo, un recuerdo<br class="only-desktop"> o por alguien que está lejos.</p>
+      </section>
+
+      <section class="scene" aria-labelledby="sceneTitle">
+        <h2 class="sr-only" id="sceneTitle">La mesa de las velitas</h2>
+        <div class="scene-halo" aria-hidden="true"></div>
+
+        <div class="presence-wrap">
+          <div class="presence" id="presence" data-status="connecting">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="presence-text" id="presenceText">Conectando con la mesa…</span>
+            <span class="presence-avatars" id="presenceAvatars" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="candles-wrap">
+          <div class="candles" id="candles"></div>
+          <div class="empty-state" id="emptyState">
+            <div class="ghost-candle" aria-hidden="true">
+              <span class="ghost-wick"></span>
+              <span class="ghost-wax"></span>
+            </div>
+            <p>La primera velita puede ser la tuya.</p>
+          </div>
+        </div>
+
+        <div class="table" aria-hidden="true">
+          <div class="table-glow"></div>
+          <div class="table-surface"></div>
+          <div class="table-edge"></div>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button class="btn light" id="lightBtn" type="button">
+          <svg class="icon icon-flame" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2c3.8 5 6.2 7.7 6.2 11.1a6.2 6.2 0 0 1-12.4 0C5.8 9.7 8.2 7 12 2Z"/>
+            <path d="M12 10.3c1.6 2.1 2.5 3.2 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.4.9-2.5 2.5-4.6Z" fill="#221208" opacity=".48"/>
+          </svg>
+          <span id="lightBtnText">Encender una velita</span>
+        </button>
+
+        <p class="counter" id="counter" aria-live="polite">Aún no hay velitas encendidas</p>
+        <p class="invite-hint">Comparte el enlace para encender juntos.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-flame" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2c3.8 5 6.2 7.7 6.2 11.1a6.2 6.2 0 0 1-12.4 0C5.8 9.7 8.2 7 12 2Z"/>
+        </svg>
+      </span>
+      <p>Desarrollado por <strong>Sneider Rojas</strong> <span class="footer-dot">·</span> 2026</p>
+    </footer>
+  </div>
+
+  <!-- Encender velita -->
+  <dialog class="modal" id="lightDialog" aria-labelledby="lightTitle">
+    <form id="lightForm" novalidate>
+      <button class="modal-close" type="button" data-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+
+      <p class="modal-kicker">Un gesto pequeño, una luz enorme</p>
+      <h2 id="lightTitle">Enciende tu velita</h2>
+      <p class="modal-sub">Escribe tu nombre y, si quieres, deja una intención.</p>
+
+      <label class="field">
+        <span class="field-label">Tu nombre</span>
+        <input id="nameInput" name="name" type="text" maxlength="24" autocomplete="name" placeholder="¿Cómo te llamas?" aria-describedby="nameError" required>
+      </label>
+      <p class="field-error" id="nameError" role="alert" hidden>Escribe tu nombre para encender la velita.</p>
+
+      <label class="field">
+        <span class="field-label">Tu intención <em>(opcional)</em></span>
+        <textarea id="messageInput" name="message" rows="3" maxlength="140" placeholder="Por un deseo, un recuerdo, alguien querido…"></textarea>
+      </label>
+      <div class="field-meta">
+        <span id="messageCount">0 / 140</span>
+        <span class="field-note">Visible en esta sala</span>
+      </div>
+
+      <button class="btn light btn-full" type="submit" id="lightSubmit">
+        <svg class="icon icon-flame" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2c3.8 5 6.2 7.7 6.2 11.1a6.2 6.2 0 0 1-12.4 0C5.8 9.7 8.2 7 12 2Z"/>
+          <path d="M12 10.3c1.6 2.1 2.5 3.2 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.4.9-2.5 2.5-4.6Z" fill="#221208" opacity=".48"/>
+        </svg>
+        Encender velita
+      </button>
+      <p class="modal-footnote">La luz se comparte con quienes estén en la sala.</p>
+    </form>
+  </dialog>
+
+  <!-- Detalle de una velita -->
+  <dialog class="modal modal-detail" id="detailDialog" aria-labelledby="detailName">
+    <button class="modal-close" type="button" data-close aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18"/>
+      </svg>
+    </button>
+
+    <div class="detail-head">
+      <span class="detail-flame" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2c3.8 5 6.2 7.7 6.2 11.1a6.2 6.2 0 0 1-12.4 0C5.8 9.7 8.2 7 12 2Z"/>
+        </svg>
+      </span>
+      <div>
+        <p class="detail-kicker" id="detailKicker">Velita encendida</p>
+        <h2 id="detailName">Nombre</h2>
+        <p class="detail-time" id="detailTime"></p>
+      </div>
+    </div>
+
+    <p class="detail-message" id="detailMessage"></p>
+
+    <div class="detail-actions">
+      <button class="btn ghost btn-full" type="button" data-close>Cerrar</button>
+      <button class="btn blow btn-full" type="button" id="blowBtn">Soplar mi velita</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">Activa JavaScript para encender tu velita.</div>
+  </noscript>
+
+  <template id="candleTemplate">
+    <div class="candle">
+      <button class="candle-btn" type="button">
+        <span class="candle-glow" aria-hidden="true"></span>
+        <span class="candle-flame" aria-hidden="true"><span class="flame-core"></span></span>
+        <span class="candle-wick" aria-hidden="true"></span>
+        <span class="candle-wax" aria-hidden="true"><span class="wax-lip"></span></span>
+        <span class="candle-smoke" aria-hidden="true"></span>
+      </button>
+      <span class="candle-name" aria-hidden="true"></span>
+    </div>
+  </template>
+
+  <script src="vendor/mqtt.min.js"></script>
+  <script src="config.js"></script>
+  <script src="mqtt.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
