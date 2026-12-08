@@ -12,16 +12,10 @@
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
-  const ROOM_WORDS = [
-    "luna", "sol", "mar", "flor", "nube", "brisa", "faro", "cielo",
-    "fuego", "rio", "monte", "alba", "estrella", "sombra", "luz", "calma",
-  ];
-
   const el = {
     sky: document.getElementById("sky"),
     sparks: document.getElementById("sparks"),
     roomBtn: document.getElementById("roomBtn"),
-    roomCode: document.getElementById("roomCode"),
     inviteBtn: document.getElementById("inviteBtn"),
     soundBtn: document.getElementById("soundBtn"),
     presence: document.getElementById("presence"),
@@ -95,49 +89,14 @@
 
   /* ---------- Utilidades ---------- */
 
-  function randomInt(max) {
-    if (window.crypto && window.crypto.getRandomValues) {
-      const buffer = new Uint8Array(1);
-      window.crypto.getRandomValues(buffer);
-      return buffer[0] % max;
-    }
-    return Math.floor(Math.random() * max);
-  }
-
-  function generateRoom() {
-    const word = ROOM_WORDS[randomInt(ROOM_WORDS.length)];
-    return `${word}-${100 + randomInt(900)}`;
-  }
-
   function resolveRoom() {
-    const url = new URL(window.location.href);
-    let candidate = url.searchParams.get("sala");
-    if (!candidate && url.hash) {
-      try {
-        candidate = new URLSearchParams(url.hash.replace(/^#/, "")).get("sala");
-      } catch (error) {
-        candidate = null;
-      }
-    }
-
-    let room = String(candidate || "")
+    const room = String(cfg.room || "mesa-comun")
       .toLowerCase()
       .replace(/[^a-z0-9-]/g, "")
       .replace(/-{2,}/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 32);
-
-    if (room.length < 3) room = generateRoom();
-
-    if (url.searchParams.get("sala") !== room) {
-      url.searchParams.set("sala", room);
-      try {
-        window.history.replaceState(null, "", url);
-      } catch (error) {
-        /* historial no disponible */
-      }
-    }
-    return room;
+    return room || "mesa-comun";
   }
 
   function getClientId() {
@@ -200,7 +159,6 @@
     const url = new URL(window.location.href);
     url.search = "";
     url.hash = "";
-    url.searchParams.set("sala", state.room);
     return url.toString();
   }
 
@@ -289,7 +247,7 @@
       + gap * (nodes.length - 1);
     const available = el.candles.clientWidth;
     const scale = naturalWidth > available
-      ? Math.min(1, Math.max(0.38, (available - 6) / naturalWidth))
+      ? Math.min(1, Math.max(0.3, (available - 6) / naturalWidth))
       : 1;
 
     el.candles.style.setProperty("--fit-scale", scale.toFixed(3));
@@ -301,7 +259,7 @@
       text = "Sin conexión · reintentando";
     } else if (state.status === "online") {
       const total = Math.max(1, state.presence.length);
-      if (total === 1) text = "Solo tú en la sala";
+      if (total === 1) text = "Solo tú en la mesa";
       else if (total === 2) text = "2 personas aquí";
       else text = `${total} personas aquí`;
     }
@@ -1044,12 +1002,6 @@
         if (!inside) dialog.close();
       });
     });
-
-    // Mantiene el enlace actualizado si alguien pega otro ?sala= sin recargar.
-    window.addEventListener("popstate", () => {
-      const next = new URL(window.location.href).searchParams.get("sala");
-      if (next && next !== state.room) window.location.reload();
-    });
   }
 
   /* ---------- Inicio ---------- */
@@ -1060,8 +1012,18 @@
     state.name = cleanName(localStore.getItem("velitas:name") || "");
     state.myIds = loadMyIds();
 
-    el.roomCode.textContent = state.room;
-    el.inviteBtn.setAttribute("aria-label", "Invitar a esta sala");
+    // Los enlaces antiguos con ?sala= llevan a esta misma mesa.
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.has("sala")) {
+      currentUrl.searchParams.delete("sala");
+      try {
+        window.history.replaceState(null, "", currentUrl);
+      } catch (error) {
+        /* historial no disponible */
+      }
+    }
+
+    el.inviteBtn.setAttribute("aria-label", "Compartir la mesa");
     renderPresence();
     updateUI();
     updateMessageCount();

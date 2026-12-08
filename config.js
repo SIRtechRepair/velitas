@@ -18,6 +18,10 @@ window.VELITAS_CONFIG = {
   // entre varios sitios tuyos.
   topicRoot: "velitas/v1",
 
+  // Una sola mesa para todas las velitas. Todas las personas que
+  // abran la página comparten esta misma sala.
+  room: "mesa-comun",
+
   // Una vela se muestra si se encendió hace menos de estas horas.
   maxCandleAgeHours: 48,
 

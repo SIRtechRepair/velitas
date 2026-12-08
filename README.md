@@ -1,6 +1,6 @@
 # Velitas a distancia 🕯️
 
-Una página para encender velitas virtuales junto a otras personas, cada quien desde su casa.
+Una página para encender velitas virtuales junto a otras personas, cada quien desde su casa. **Todas las velitas del sitio comparten una sola mesa.**
 
 **En línea:** https://sirtechrepair.github.io/velitas/
 
@@ -8,13 +8,15 @@ Hecha con cariño: **Desarrollado por Sneider Rojas · 2026**.
 
 ## Cómo se usa
 
-1. Abre el enlace de la página. Se crea automáticamente una sala con un nombre como `luna-482`.
+1. Abre el enlace de la página: entras directamente a la mesa común, donde están todas las velitas.
 2. Pulsa **“Encender una velita”**, escribe tu nombre y, si quieres, una intención.
-3. Pulsa **“Invitar”** y comparte el enlace con las personas que quieras. Todas entran a la misma mesa.
+3. Pulsa **“Invitar”** y comparte el enlace con las personas que quieras. Todas comparten la misma mesa.
 4. Cada persona ve las velitas de las demás en tiempo real. Toca una velita para leer su mensaje.
 5. Puedes soplar tu propia velita desde su detalle y volver a encenderla después.
 
 Cada navegador puede tener una velita encendida a la vez. Si recargas la página, tu velita sigue ahí.
+
+Los enlaces antiguos con `?sala=…` siguen funcionando: el parámetro se ignora y se limpia de la dirección, así que todos llegan a la misma mesa.
 
 ## Cómo funciona
 
@@ -22,15 +24,15 @@ Cada navegador puede tener una velita encendida a la vez. Si recargas la página
 - La sincronización usa **MQTT sobre WebSocket seguro** con brokers públicos:
   - Principal: `wss://broker.hivemq.com:8884/mqtt`
   - Alternativos: `wss://test.mosquitto.org:8081/mqtt` y `wss://broker.emqx.io:8084/mqtt`
-- Cada vela se guarda como un **mensaje retenido** en un topic de la sala. Así, quien llega después ve las velas que ya están encendidas.
+- Todas las velas viven en la misma sala (`mesa-comun`). Cada una se guarda como un **mensaje retenido** en un topic. Así, quien llega después ve las velas que ya están encendidas.
 - La presencia (“3 personas aquí”) se mantiene con un latido cada 25 segundos.
-- Las velas de más de 48 horas se ocultan y se limpian al entrar a la sala.
+- Las velas de más de 48 horas se ocultan y se limpian al entrar.
 
 ## Privacidad
 
-Los brokers son **públicos**: cualquiera que tenga el enlace o el código de la sala puede ver los nombres y mensajes de esa sala. Usa la página para mensajes que no te importe compartir y evita datos sensibles.
+La mesa es **única y pública**: cualquiera que abra el sitio puede ver los nombres y mensajes de todas las velitas encendidas. Los brokers MQTT también son públicos. Usa la página para mensajes que no te importe compartir y evita datos sensibles.
 
-El código de sala se genera al azar. No hay cuentas, contraseñas ni rastreo; el nombre se guarda solo en el navegador (`localStorage`).
+No hay cuentas, contraseñas ni rastreo; el nombre se guarda solo en el navegador (`localStorage`). No hay moderación: si el enlace se comparte fuera de tu círculo, otras personas podrán ver y encender velitas en la misma mesa.
 
 ## Desarrollo local
 
@@ -38,11 +40,13 @@ El código de sala se genera al azar. No hay cuentas, contraseñas ni rastreo; e
 python3 -m http.server 8000
 ```
 
-Abre `http://localhost:8000/?sala=prueba` en dos ventanas o navegadores distintos para simular a dos personas.
+Abre `http://localhost:8000/` en dos ventanas o navegadores distintos para simular a dos personas. Ten en cuenta que verás las mismas velitas que en el sitio publicado, porque comparten la misma sala.
+
+Si prefieres probar sin mezclarte con la mesa pública, cambia `topicRoot` en `config.js` (por ejemplo, a `velitas-pruebas/v1`) mientras desarrollas.
 
 ## Personalización
 
-- `config.js`: brokers, prefijo de topics, duración de las velas y límites de texto.
+- `config.js`: brokers, `room` (la sala única), prefijo de topics, duración de las velas y límites de texto.
 - `styles.css`: colores, tipografías y animaciones.
 - `index.html`: textos, pie de página y estructura. El crédito está en el `<footer>`.
 - `og.png`: imagen de vista previa al compartir el enlace.
@@ -59,4 +63,4 @@ El sitio se publica desde la rama `main` (raíz del repositorio) con GitHub Page
 
 - Los brokers públicos no ofrecen garantías de disponibilidad. Si el broker principal no responde, la página intenta con los alternativos.
 - Si dos personas usan el mismo navegador, comparten el nombre y la velita guardada.
-- No hay moderación de la sala: comparte el enlace solo con personas de confianza.
+- Al ser una sola mesa, todas las velitas y mensajes son visibles para cualquiera que entre al sitio.
