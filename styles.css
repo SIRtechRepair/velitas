@@ -1031,6 +1031,100 @@ button {
   pointer-events: none;
 }
 
+/* ---------- Modo Navidad ---------- */
+
+.xmas-only {
+  display: none;
+}
+
+.is-christmas .xmas-only.is-inline {
+  display: inline;
+}
+
+.is-christmas .xmas-only.is-block {
+  display: block;
+}
+
+.is-christmas .std-only {
+  display: none;
+}
+
+.is-christmas .title {
+  font-size: clamp(2.75rem, 7.4vw, 5.1rem);
+  line-height: 0.95;
+}
+
+.xmas-star,
+.xmas-boughs {
+  display: none;
+}
+
+.is-christmas .xmas-star,
+.is-christmas .xmas-boughs {
+  display: block;
+}
+
+.xmas-star {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  z-index: 2;
+  width: clamp(48px, 6.2vw, 74px);
+  transform: translateX(-50%);
+  filter:
+    drop-shadow(0 0 12px rgba(255, 192, 104, 0.5))
+    drop-shadow(0 0 36px rgba(255, 158, 66, 0.22));
+  pointer-events: none;
+}
+
+.xmas-star svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: xmasTwinkle 6.4s ease-in-out infinite;
+}
+
+.xmas-boughs {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.xmas-bough {
+  position: absolute;
+  bottom: -8px;
+  width: clamp(118px, 26vw, 246px);
+  height: auto;
+  opacity: 0.9;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.38));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.xmas-bough-left {
+  left: -18px;
+}
+
+.xmas-bough-right {
+  right: -18px;
+  transform: scaleX(-1);
+}
+
+@keyframes xmasTwinkle {
+  0%,
+  100% {
+    opacity: 0.86;
+    transform: scale(0.975) rotate(-1.2deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.025) rotate(1.2deg);
+  }
+}
+
 /* ---------- Acciones ---------- */
 
 .actions {
@@ -1600,6 +1694,25 @@ dialog {
     height: 330px;
   }
 
+  .xmas-star {
+    top: -10px;
+    width: 50px;
+  }
+
+  .xmas-bough {
+    bottom: -5px;
+    width: clamp(104px, 32vw, 156px);
+    opacity: 0.84;
+  }
+
+  .xmas-bough-left {
+    left: -40px;
+  }
+
+  .xmas-bough-right {
+    right: -40px;
+  }
+
   .table-tools {
     bottom: 8px;
   }
@@ -1685,6 +1798,7 @@ dialog {
   .candle-flame,
   .flame-core,
   .candle-glow,
+  .xmas-star svg,
   .presence[data-status="connecting"] .status-dot {
     animation: none !important;
   }

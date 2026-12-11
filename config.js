@@ -22,6 +22,12 @@ window.VELITAS_CONFIG = {
   // abran la página comparten esta misma sala.
   room: "mesa-comun",
 
+  // Modo Navidad: del 8 de diciembre al 6 de enero, ambos incluidos.
+  // Si algún año prefieres la mesa de siempre, pon enabled: false.
+  christmas: {
+    enabled: true,
+  },
+
   // Una vela se muestra si se encendió hace menos de estas horas.
   maxCandleAgeHours: 48,
 

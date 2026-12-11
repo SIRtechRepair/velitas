@@ -11,6 +11,7 @@
   const randomId = helpers.randomId || ((prefix) => (prefix || "") + Math.random().toString(36).slice(2, 12));
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  const isChristmas = document.documentElement.classList.contains("is-christmas");
 
   const el = {
     sky: document.getElementById("sky"),
@@ -190,6 +191,23 @@
     state.toastTimer = window.setTimeout(() => {
       el.toast.classList.remove("is-visible");
     }, duration || 4200);
+  }
+
+  function applyChristmasCopy() {
+    if (!isChristmas) return;
+
+    document.title = "Una luz para esta Navidad · Velitas a distancia";
+
+    const description =
+      "Enciende una velita a distancia esta Navidad y comparte un momento de luz con las personas que quieres.";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) metaDescription.setAttribute("content", description);
+
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", "Una luz para esta Navidad · Velitas a distancia");
+
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    if (ogDescription) ogDescription.setAttribute("content", description);
   }
 
   function updateCounter() {
@@ -750,7 +768,11 @@
     }, 120);
 
     if (shared) {
-      toast("Tu velita se encendió. Que tu deseo llegue lejos.");
+      toast(
+        isChristmas
+          ? "Tu velita se encendió. Que tu deseo llegue lejos esta Navidad."
+          : "Tu velita se encendió. Que tu deseo llegue lejos."
+      );
     } else {
       toast("Tu velita está encendida. Se compartirá al recuperar la conexión.");
     }
@@ -763,7 +785,11 @@
     if (state.net) state.net.clearCandle(id);
     removeCandle(id);
     Sound.blow();
-    toast("Soplaste tu velita. Que tu deseo llegue lejos.");
+    toast(
+      isChristmas
+        ? "Soplaste tu velita. Que tu deseo llegue lejos esta Navidad."
+        : "Soplaste tu velita. Que tu deseo llegue lejos."
+    );
   }
 
   /* ---------- Compartir ---------- */
@@ -798,8 +824,8 @@
   async function shareRoom() {
     const url = roomUrl();
     const payload = {
-      title: "Velitas a distancia",
-      text: "Enciende una velita conmigo.",
+      title: isChristmas ? "Velitas a distancia · Navidad" : "Velitas a distancia",
+      text: isChristmas ? "Enciende una velita conmigo esta Navidad." : "Enciende una velita conmigo.",
       url,
     };
 
@@ -814,7 +840,11 @@
 
     const copied = await copyText(url);
     if (copied) {
-      toast("Enlace copiado. Compártelo para encender juntos.");
+      toast(
+        isChristmas
+          ? "Enlace copiado. Compártelo para encender juntos esta Navidad."
+          : "Enlace copiado. Compártelo para encender juntos."
+      );
     } else {
       window.prompt("Copia este enlace para invitar a alguien:", url);
     }
@@ -1283,6 +1313,7 @@
     renderPresence();
     updateUI();
     updateMessageCount();
+    applyChristmasCopy();
 
     initSky();
     initSparks();

@@ -30,6 +30,12 @@ Los enlaces antiguos con `?sala=…` siguen funcionando: el parámetro se ignora
 - La mesa se dibuja en perspectiva y las velitas se reparten por toda su superficie. Al girarla, las que quedan al frente se ven más grandes y las del fondo más pequeñas, así caben muchas velitas sin que la página crezca.
 - Las velas de más de 48 horas se ocultan y se limpian al entrar.
 
+## Modo Navidad
+
+Del **8 de diciembre al 6 de enero** (ambos incluidos) la página se viste de Navidad: el saludo de portada pasa a “Una luz para esta Navidad”, aparecen una estrella dorada y dos ramas de pino con luces cálidas, y los textos de invitación se adaptan a la temporada. La mesa, las velitas, el giro y la sincronización siguen funcionando exactamente igual.
+
+Se activa y desactiva sola según la fecha del navegador. Para saltarlo algún año, pon `enabled: false` dentro de `christmas` en `config.js`. El 7 de diciembre y el 7 de enero se ve el diseño de siempre sin tocar nada.
+
 ## Privacidad
 
 La mesa es **única y pública**: cualquiera que abra el sitio puede ver los nombres y mensajes de todas las velitas encendidas. Los brokers MQTT también son públicos. Usa la página para mensajes que no te importe compartir y evita datos sensibles.
@@ -48,10 +54,11 @@ Si prefieres probar sin mezclarte con la mesa pública, cambia `topicRoot` en `c
 
 ## Personalización
 
-- `config.js`: brokers, `room` (la sala única), prefijo de topics, duración de las velas y límites de texto.
+- `config.js`: brokers, `room` (la sala única), prefijo de topics, duración de las velas, límites de texto y el interruptor del modo Navidad.
 - `styles.css`: colores, tipografías y animaciones.
 - `index.html`: textos, pie de página y estructura. El crédito está en el `<footer>`.
-- `og.png`: imagen de vista previa al compartir el enlace.
+- `xmas-branch.svg`: rama de pino decorativa que solo aparece en modo Navidad.
+- `og.png`: imagen de vista previa al compartir el enlace (se mantiene igual todo el año).
 
 ## Publicación
 

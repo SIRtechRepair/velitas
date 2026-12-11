@@ -25,7 +25,24 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="canonical" href="https://sirtechrepair.github.io/velitas/">
-  <link rel="stylesheet" href="styles.css?v=2">
+
+  <script src="config.js"></script>
+  <script>
+    // El modo Navidad se activa solo entre el 8 de diciembre y el 6 de enero.
+    (function () {
+      var cfg = window.VELITAS_CONFIG || {};
+      var christmas = cfg.christmas || {};
+      if (christmas.enabled === false) return;
+      var today = new Date();
+      var month = today.getMonth() + 1;
+      var day = today.getDate();
+      if ((month === 12 && day >= 8) || (month === 1 && day <= 6)) {
+        document.documentElement.classList.add("is-christmas");
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -75,8 +92,12 @@
     <main class="content">
       <section class="hero">
         <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Un espacio para estar cerca<span class="eyebrow-line" aria-hidden="true"></span></p>
-        <h1 class="title">Velitas <span class="title-accent">a distancia</span></h1>
-        <p class="subtitle">Enciende una luz por un deseo, un recuerdo<br class="only-desktop"> o por alguien que está lejos.</p>
+        <h1 class="title">
+          <span class="std-only">Velitas <span class="title-accent">a distancia</span></span>
+          <span class="xmas-only is-inline">Una luz para<br><span class="title-accent">esta Navidad</span></span>
+        </h1>
+        <p class="subtitle std-only">Enciende una luz por un deseo, un recuerdo<br class="only-desktop"> o por alguien que está lejos.</p>
+        <p class="subtitle xmas-only is-block">Enciende una luz por un deseo, un recuerdo<br class="only-desktop"> o por alguien que está lejos esta Navidad.</p>
       </section>
 
       <section class="scene" aria-labelledby="sceneTitle">
@@ -101,6 +122,26 @@
             </div>
           </div>
 
+          <div class="xmas-star" aria-hidden="true">
+            <svg viewBox="0 0 72 72" fill="none">
+              <defs>
+                <linearGradient id="xmasStarFill" x1="36" y1="2" x2="36" y2="70" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#fff8df"/>
+                  <stop offset=".42" stop-color="#ffe0a0"/>
+                  <stop offset="1" stop-color="#e8a04a"/>
+                </linearGradient>
+                <radialGradient id="xmasStarGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#ffdc9c" stop-opacity=".55"/>
+                  <stop offset=".55" stop-color="#ffb45f" stop-opacity=".14"/>
+                  <stop offset="1" stop-color="#ffb45f" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="36" cy="36" r="35" fill="url(#xmasStarGlow)"/>
+              <path d="M36.00 2.00 L40.02 26.30 L60.04 11.96 L45.70 31.98 L70.00 36.00 L45.70 40.02 L60.04 60.04 L40.02 45.70 L36.00 70.00 L31.98 45.70 L11.96 60.04 L26.30 40.02 L2.00 36.00 L26.30 31.98 L11.96 11.96 L31.98 26.30 Z" fill="url(#xmasStarFill)"/>
+              <path d="M36.00 2.00 L40.02 26.30 L60.04 11.96 L45.70 31.98 L70.00 36.00 L45.70 40.02 L60.04 60.04 L40.02 45.70 L36.00 70.00 L31.98 45.70 L11.96 60.04 L26.30 40.02 L2.00 36.00 L26.30 31.98 L11.96 11.96 L31.98 26.30 Z" fill="#fff8e5" opacity=".55" transform="translate(25.92 25.92) scale(.28)"/>
+            </svg>
+          </div>
+
           <div class="candles" id="candles"></div>
 
           <div class="empty-state" id="emptyState">
@@ -108,7 +149,13 @@
               <span class="ghost-wick"></span>
               <span class="ghost-wax"></span>
             </div>
-            <p>La primera velita puede ser la tuya.</p>
+            <p class="std-only">La primera velita puede ser la tuya.</p>
+            <p class="xmas-only is-block">La primera velita de esta Navidad puede ser la tuya.</p>
+          </div>
+
+          <div class="xmas-boughs" aria-hidden="true">
+            <img class="xmas-bough xmas-bough-left" src="xmas-branch.svg" alt="" width="300" height="200" decoding="async">
+            <img class="xmas-bough xmas-bough-right" src="xmas-branch.svg" alt="" width="300" height="200" decoding="async">
           </div>
 
           <div class="table-tools" id="tableTools" role="group" aria-label="Girar la mesa">
@@ -137,7 +184,8 @@
         </button>
 
         <p class="counter" id="counter" aria-live="polite">Aún no hay velitas encendidas</p>
-        <p class="invite-hint">Comparte el enlace para encender juntos.</p>
+        <p class="invite-hint std-only">Comparte el enlace para encender juntos.</p>
+        <p class="invite-hint xmas-only is-block">Comparte el enlace para encender juntos esta Navidad.</p>
       </section>
     </main>
 
@@ -239,8 +287,7 @@
   </template>
 
   <script src="vendor/mqtt.min.js"></script>
-  <script src="config.js"></script>
   <script src="mqtt.js"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
